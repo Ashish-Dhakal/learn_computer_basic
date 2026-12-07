@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 
-import 'onboarding.dart';
-import 'screens/home_screen.dart';
+import 'ads/ads_manager.dart';
+import 'screens/splash_screen.dart';
+import 'services/reminder_service.dart';
 import 'theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AdsManager.init();
+  await ReminderService.init();
+
+  // App open ad: shown on launch, and again whenever the app returns to the foreground.
+  AdsManager.loadAppOpen(showWhenLoaded: true);
+  AppLifecycleListener(onResume: AdsManager.showAppOpenIfAvailable);
+
   runApp(const LearnComputerBasicApp());
 }
 
@@ -17,27 +26,14 @@ class LearnComputerBasicApp extends StatelessWidget {
       title: 'Learn Computer Basics',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      home: const _Root(),
+      // Banner ad: placed under the navigator, so it stays at the bottom of every screen.
+      builder: (context, child) => Column(
+        children: [
+          Expanded(child: child ?? const SizedBox.shrink()),
+          const SafeArea(top: false, child: BannerAdView()),
+        ],
+      ),
+      home: const SplashScreen(),
     );
-  }
-}
-
-/// Screen 1: onboarding. Once the plan is created, screen 2: home.
-class _Root extends StatefulWidget {
-  const _Root();
-
-  @override
-  State<_Root> createState() => _RootState();
-}
-
-class _RootState extends State<_Root> {
-  PlanAnswers? _plan;
-
-  @override
-  Widget build(BuildContext context) {
-    if (_plan == null) {
-      return OnboardingFlow(onFinished: (answers) => setState(() => _plan = answers));
-    }
-    return HomeScreen(plan: _plan);
   }
 }

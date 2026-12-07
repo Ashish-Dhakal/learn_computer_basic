@@ -1,14 +1,37 @@
 import 'package:flutter/material.dart';
 
-/// Single source of colours for the whole app.
+/// Single source of colours and shared styling for the whole app.
 class AppColors {
   static const primary = Color(0xFF0F766E);
+  static const primaryLight = Color(0xFF14B8A6);
   static const primaryTint = Color(0xFFE6F4F2);
-  static const background = Color(0xFFF6F7F9);
-  static const ink = Color(0xFF1B1F24);
+  static const background = Color(0xFFF5F7FA);
+  static const ink = Color(0xFF111827);
   static const muted = Color(0xFF6B7280);
   static const border = Color(0xFFE5E7EB);
   static const locked = Color(0xFF9CA3AF);
+  static const success = Color(0xFF16A34A);
+  static const successTint = Color(0xFFDCFCE7);
+  static const danger = Color(0xFFDC2626);
+  static const dangerTint = Color(0xFFFEE2E2);
+  static const amber = Color(0xFFF59E0B);
+  static const dark = Color(0xFF1F2937);
+
+  static const heroGradient = LinearGradient(
+    colors: [primary, primaryLight],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const darkGradient = LinearGradient(
+    colors: [Color(0xFF1F2937), Color(0xFF374151)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const softShadow = [
+    BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 6)),
+  ];
 }
 
 ThemeData buildAppTheme() {
@@ -37,7 +60,7 @@ ThemeData buildAppTheme() {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.border),
       ),
     ),
@@ -46,18 +69,18 @@ ThemeData buildAppTheme() {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         disabledBackgroundColor: const Color(0xFFD1D5DB),
-        minimumSize: const Size.fromHeight(54),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        minimumSize: const Size.fromHeight(56),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.ink,
-        minimumSize: const Size.fromHeight(54),
+        minimumSize: const Size.fromHeight(56),
         side: const BorderSide(color: AppColors.border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
       ),
     ),
   );

@@ -118,6 +118,10 @@ class Chapter {
   final String image; // asset path of the chapter illustration
   final List<Section> sections;
   final Quiz quiz;
+
+  /// Title without the "Chapter N:" prefix, e.g. "Computer Hardware".
+  String get shortTitle => title.replaceFirst(RegExp(r'^Chapter \d+:\s*'), '');
+
   const Chapter({
     required this.id,
     required this.title,

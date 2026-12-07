@@ -40,6 +40,16 @@
             { "type": "code", "language": "text", "code": "Ctrl + C   copy\nCtrl + V   paste\nCtrl + Z   undo" },
             { "type": "image", "src": "assets/images/chapters/chapter-1.svg", "caption": "A monitor, keyboard and mouse" }
           ]
+        },
+        {
+          "heading": "1.4 Remember",
+          "blocks": [
+            { "type": "ol", "items": [
+              "Input goes into the computer.",
+              "The CPU processes it.",
+              "Output comes out for you to see or hear."
+            ] }
+          ]
         }
       ],
       "quiz": {
