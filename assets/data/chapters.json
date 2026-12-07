@@ -1,74 +1,255 @@
 {
+  "schemaVersion": 1,
   "chapters": [
     {
       "id": "chapter-1",
-      "title": "Chapter 1: Introduction",
-      "summary": "Placeholder summary for the first chapter.",
+      "title": "Chapter 1: What is a Computer?",
+      "summary": "A computer takes input, processes it, and gives output. Learn the basic idea and the devices you use every day.",
+      "image": "assets/images/chapters/chapter-1.svg",
       "sections": [
         {
-          "heading": "Section 1.1 Overview",
-          "body": "Placeholder text. Real lesson content will be loaded from data later."
+          "heading": "1.1 Input, process, output",
+          "blocks": [
+            { "type": "paragraph", "text": "A computer follows a simple cycle. It receives **input** (data or commands), processes it with the CPU, and then gives **output** (results you can see or hear)." },
+            { "type": "note", "style": "info", "text": "Input and output are the two ways a computer talks to you." }
+          ]
         },
         {
-          "heading": "Section 1.2 Key points",
-          "body": "Placeholder text for the second section of this chapter."
+          "heading": "1.2 Common devices",
+          "blocks": [
+            { "type": "table",
+              "columns": ["Device", "Type", "Example use"],
+              "rows": [
+                ["Keyboard", "Input", "Typing text"],
+                ["Mouse", "Input", "Pointing and clicking"],
+                ["Monitor", "Output", "Showing pictures and text"],
+                ["Speakers", "Output", "Playing sound"]
+              ]
+            },
+            { "type": "ul", "items": [
+              "Microphone: records sound (input)",
+              "Scanner: copies a paper page into a file (input)",
+              "Printer: puts a document on paper (output)"
+            ] }
+          ]
+        },
+        {
+          "heading": "1.3 Try it yourself",
+          "blocks": [
+            { "type": "paragraph", "text": "These keyboard shortcuts work on most computers. Press `Ctrl` together with the letter." },
+            { "type": "code", "language": "text", "code": "Ctrl + C   copy\nCtrl + V   paste\nCtrl + Z   undo" },
+            { "type": "image", "src": "assets/images/chapters/chapter-1.svg", "caption": "A monitor, keyboard and mouse" }
+          ]
         }
-      ]
+      ],
+      "quiz": {
+        "title": "Chapter 1 Quiz",
+        "questions": [
+          {
+            "question": "What is the first step in the computer cycle?",
+            "options": ["Output", "Input", "Storage", "Printing"],
+            "answer": 1
+          },
+          {
+            "question": "Which of these is an output device?",
+            "options": ["Keyboard", "Mouse", "Monitor", "Microphone"],
+            "answer": 2
+          },
+          {
+            "question": "What does a mouse mainly do?",
+            "options": ["Plays sound", "Points, clicks and selects", "Prints pages", "Stores files"],
+            "answer": 1
+          }
+        ]
+      }
     },
     {
       "id": "chapter-2",
-      "title": "Chapter 2: Hardware",
-      "summary": "Placeholder summary for the second chapter.",
+      "title": "Chapter 2: Computer Hardware",
+      "summary": "Hardware is the physical part of a computer. Meet the main parts inside it.",
+      "image": "assets/images/chapters/chapter-2.svg",
       "sections": [
         {
-          "heading": "Section 2.1 Parts",
-          "body": "Placeholder text describing computer parts."
+          "heading": "2.1 The CPU",
+          "blocks": [
+            { "type": "heading", "text": "The brain of the computer" },
+            { "type": "paragraph", "text": "The **CPU** (central processing unit) carries out the instructions of every program. Faster CPUs finish more work each second." }
+          ]
         },
         {
-          "heading": "Section 2.2 Examples",
-          "body": "Placeholder text with a couple of examples."
+          "heading": "2.2 Memory (RAM)",
+          "blocks": [
+            { "type": "paragraph", "text": "RAM stores the data and programs that are in use right now. It is very fast, but it is temporary." },
+            { "type": "note", "style": "warning", "text": "Everything in RAM is cleared when the computer is turned off. Save your work first." }
+          ]
+        },
+        {
+          "heading": "2.3 Storage",
+          "blocks": [
+            { "type": "paragraph", "text": "Storage keeps files even when the power is off. Two common types are compared below." },
+            { "type": "table",
+              "columns": ["Type", "Speed", "Cost per GB"],
+              "rows": [
+                ["SSD", "Fast", "Higher"],
+                ["HDD", "Slower", "Lower"]
+              ]
+            },
+            { "type": "note", "style": "tip", "text": "Keep a backup copy of important files on a second drive or in the cloud." }
+          ]
         }
-      ]
+      ],
+      "quiz": {
+        "title": "Chapter 2 Quiz",
+        "questions": [
+          {
+            "question": "Which part is called the brain of the computer?",
+            "options": ["RAM", "CPU", "SSD", "Monitor"],
+            "answer": 1
+          },
+          {
+            "question": "What happens to data in RAM when the computer is turned off?",
+            "options": ["It is saved forever", "It is lost", "It moves to the CPU", "It is printed"],
+            "answer": 1
+          },
+          {
+            "question": "Which part keeps files even when the power is off?",
+            "options": ["RAM", "Storage", "CPU cache", "Keyboard"],
+            "answer": 1
+          }
+        ]
+      }
     },
     {
       "id": "chapter-3",
-      "title": "Chapter 3: Software",
-      "summary": "Placeholder summary for the third chapter.",
+      "title": "Chapter 3: Software and Apps",
+      "summary": "Software is the set of programs that tell the hardware what to do.",
+      "image": "assets/images/chapters/chapter-3.svg",
       "sections": [
         {
-          "heading": "Section 3.1 Programs",
-          "body": "Placeholder text about programs and apps."
+          "heading": "3.1 Hardware and software",
+          "blocks": [
+            { "type": "paragraph", "text": "**Hardware** is what you can touch. **Software** is the set of programs that run on the hardware. Without software, a computer does nothing useful." }
+          ]
+        },
+        {
+          "heading": "3.2 Types of software",
+          "blocks": [
+            { "type": "ol", "items": [
+              "System software: runs the computer itself (for example Windows, Android or macOS).",
+              "Application software: helps you do a task (for example a browser, a word processor or a game)."
+            ] }
+          ]
+        },
+        {
+          "heading": "3.3 Installing and updating",
+          "blocks": [
+            { "type": "paragraph", "text": "Installing an app copies it onto the device. Updates fix bugs and add features. A typical path to check for updates looks like this:" },
+            { "type": "code", "language": "text", "code": "Settings > System > Software update" },
+            { "type": "note", "style": "info", "text": "Keep your software up to date to stay safe." }
+          ]
         }
-      ]
+      ],
+      "quiz": {
+        "title": "Chapter 3 Quiz",
+        "questions": [
+          {
+            "question": "Which of these is system software?",
+            "options": ["A web browser", "Windows", "A game", "A word processor"],
+            "answer": 1
+          },
+          {
+            "question": "What is software?",
+            "options": ["Parts you can touch", "Programs and instructions", "The monitor", "The power cable"],
+            "answer": 1
+          },
+          {
+            "question": "Why should you update software?",
+            "options": ["To make it slower", "To fix bugs and add features", "To delete files", "To remove the CPU"],
+            "answer": 1
+          }
+        ]
+      }
     },
     {
       "id": "chapter-4",
       "title": "Chapter 4: Files and Folders",
-      "summary": "Placeholder summary for the fourth chapter.",
+      "summary": "Files and folders keep your data organised so you can find it again quickly.",
+      "image": "assets/images/chapters/chapter-4.svg",
       "sections": [
         {
-          "heading": "Section 4.1 Organising",
-          "body": "Placeholder text about organising files."
+          "heading": "4.1 What is a file?",
+          "blocks": [
+            { "type": "paragraph", "text": "A file is one item of data, such as a document, photo, song or video. Its name ends with an extension that shows the type, for example:" },
+            { "type": "code", "language": "text", "code": "holiday-2026.jpg   (photo)\nreport.docx        (document)" }
+          ]
+        },
+        {
+          "heading": "4.2 What is a folder?",
+          "blocks": [
+            { "type": "paragraph", "text": "A folder (also called a **directory**) holds files and other folders, like a filing cabinet. A file's full location is its path:" },
+            { "type": "code", "language": "text", "code": "Documents / Holiday / 2026 / photo1.jpg" }
+          ]
+        },
+        {
+          "heading": "4.3 Good habits",
+          "blocks": [
+            { "type": "ul", "items": [
+              "Give files clear names, such as `holiday-2026.jpg`.",
+              "Keep similar files in one folder.",
+              "Make a backup copy of important files."
+            ] },
+            { "type": "note", "style": "tip", "text": "Start with a few main folders, then add subfolders only when you need them." }
+          ]
         }
-      ]
+      ],
+      "quiz": {
+        "title": "Chapter 4 Quiz",
+        "questions": [
+          {
+            "question": "What is a folder also called?",
+            "options": ["A program", "A directory", "A monitor", "A cable"],
+            "answer": 1
+          },
+          {
+            "question": "What does a file extension such as .jpg show?",
+            "options": ["The file's price", "The file's type", "The file's size", "The file's owner"],
+            "answer": 1
+          },
+          {
+            "question": "Which is a good habit for organising files?",
+            "options": ["Use names like 'new1'", "Keep everything on the desktop", "Give clear names and keep similar files together", "Never make backups"],
+            "answer": 2
+          }
+        ]
+      }
     }
   ],
   "finalTest": {
     "title": "Final Test",
     "questions": [
       {
-        "question": "Placeholder question 1?",
-        "options": ["Option A", "Option B", "Option C", "Option D"],
+        "question": "What are the three steps of the computer cycle?",
+        "options": ["Input, process, output", "Start, stop, save", "Read, write, print", "Click, type, scroll"],
         "answer": 0
       },
       {
-        "question": "Placeholder question 2?",
-        "options": ["Option A", "Option B", "Option C", "Option D"],
-        "answer": 2
+        "question": "Which part is the brain of the computer?",
+        "options": ["RAM", "CPU", "SSD", "Speaker"],
+        "answer": 1
       },
       {
-        "question": "Placeholder question 3?",
-        "options": ["Option A", "Option B", "Option C", "Option D"],
+        "question": "Which of these is application software?",
+        "options": ["Windows", "A web browser", "The CPU", "RAM"],
+        "answer": 1
+      },
+      {
+        "question": "Where should you keep related files together?",
+        "options": ["In a folder", "In the CPU", "In the monitor", "In RAM"],
+        "answer": 0
+      },
+      {
+        "question": "What is lost when the computer is turned off?",
+        "options": ["Files in storage", "Data in RAM", "Installed apps", "Photos"],
         "answer": 1
       }
     ]

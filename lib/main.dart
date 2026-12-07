@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'onboarding.dart';
 import 'screens/home_screen.dart';
+import 'theme.dart';
 
 void main() {
   runApp(const LearnComputerBasicApp());
@@ -15,10 +16,7 @@ class LearnComputerBasicApp extends StatelessWidget {
     return MaterialApp(
       title: 'Learn Computer Basics',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF212121)),
-        useMaterial3: true,
-      ),
+      theme: buildAppTheme(),
       home: const _Root(),
     );
   }

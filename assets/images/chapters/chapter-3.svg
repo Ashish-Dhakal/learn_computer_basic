@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <rect width="400" height="240" fill="#E6F4F2"/>
+  <!-- back window -->
+  <rect x="100" y="28" width="240" height="150" rx="10" fill="#9CA3AF"/>
+  <!-- front window -->
+  <rect x="60" y="56" width="260" height="160" rx="10" fill="#FFFFFF" stroke="#1B1F24" stroke-width="3"/>
+  <rect x="60" y="56" width="260" height="30" rx="10" fill="#0F766E"/>
+  <circle cx="78" cy="71" r="5" fill="#FFFFFF"/><circle cx="94" cy="71" r="5" fill="#FFFFFF"/><circle cx="110" cy="71" r="5" fill="#FFFFFF"/>
+  <!-- app icons -->
+  <rect x="90" y="110" width="50" height="50" rx="10" fill="#F59E0B"/>
+  <rect x="160" y="110" width="50" height="50" rx="10" fill="#3B82F6"/>
+  <rect x="230" y="110" width="50" height="50" rx="10" fill="#EF4444"/>
+  <rect x="90" y="176" width="50" height="26" rx="6" fill="#10B981"/>
+  <rect x="160" y="176" width="120" height="26" rx="6" fill="#E5E7EB"/>
+  <text x="20" y="226" font-family="sans-serif" font-size="14" font-weight="700" fill="#1B1F24">Apps run inside the system</text>
+</svg>

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'theme.dart';
+
 /// Answers collected during onboarding, used to build the learning plan.
 class PlanAnswers {
   final Set<String> goals;
@@ -123,7 +125,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         title: LinearProgressIndicator(
           value: (_step + 1) / _stepCount,
           backgroundColor: Colors.grey.shade200,
-          color: const Color(0xFF212121),
+          color: AppColors.primary,
           minHeight: 4,
           borderRadius: BorderRadius.circular(4),
         ),
@@ -175,7 +177,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                 height: 56,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF212121),
+                    backgroundColor: AppColors.primary,
                     disabledBackgroundColor: Colors.grey.shade300,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -212,7 +214,7 @@ class _IntroPage extends StatelessWidget {
           CircleAvatar(
             radius: 72,
             backgroundColor: Colors.grey.shade200,
-            child: const Icon(Icons.auto_awesome, size: 64, color: Color(0xFF212121)),
+            child: const Icon(Icons.auto_awesome, size: 64, color: AppColors.primary),
           ),
           const SizedBox(height: 32),
           const Text(
@@ -254,7 +256,7 @@ class _PointTile extends StatelessWidget {
               color: Colors.grey.shade200,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: const Color(0xFF212121)),
+            child: Icon(icon, color: AppColors.primary),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -320,10 +322,10 @@ class _ChoicePage<T> extends StatelessWidget {
                     duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
                     decoration: BoxDecoration(
-                      color: selected ? const Color(0xFF212121) : Colors.grey.shade100,
+                      color: selected ? AppColors.primary : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: selected ? const Color(0xFF212121) : Colors.grey.shade300,
+                        color: selected ? AppColors.primary : Colors.grey.shade300,
                       ),
                     ),
                     child: Row(
@@ -379,7 +381,7 @@ class _BuildingPageState extends State<_BuildingPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(color: Color(0xFF212121)),
+          CircularProgressIndicator(color: AppColors.primary),
           SizedBox(height: 24),
           Text(
             'Building your plan...',
@@ -445,7 +447,7 @@ class _SummaryRow extends StatelessWidget {
               color: Colors.grey.shade200,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: const Color(0xFF212121)),
+            child: Icon(icon, color: AppColors.primary),
           ),
           const SizedBox(width: 16),
           Expanded(
