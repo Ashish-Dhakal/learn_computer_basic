@@ -1,0 +1,76 @@
+{
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "Chapter 1: Introduction",
+      "summary": "Placeholder summary for the first chapter.",
+      "sections": [
+        {
+          "heading": "Section 1.1 Overview",
+          "body": "Placeholder text. Real lesson content will be loaded from data later."
+        },
+        {
+          "heading": "Section 1.2 Key points",
+          "body": "Placeholder text for the second section of this chapter."
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "Chapter 2: Hardware",
+      "summary": "Placeholder summary for the second chapter.",
+      "sections": [
+        {
+          "heading": "Section 2.1 Parts",
+          "body": "Placeholder text describing computer parts."
+        },
+        {
+          "heading": "Section 2.2 Examples",
+          "body": "Placeholder text with a couple of examples."
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "title": "Chapter 3: Software",
+      "summary": "Placeholder summary for the third chapter.",
+      "sections": [
+        {
+          "heading": "Section 3.1 Programs",
+          "body": "Placeholder text about programs and apps."
+        }
+      ]
+    },
+    {
+      "id": "chapter-4",
+      "title": "Chapter 4: Files and Folders",
+      "summary": "Placeholder summary for the fourth chapter.",
+      "sections": [
+        {
+          "heading": "Section 4.1 Organising",
+          "body": "Placeholder text about organising files."
+        }
+      ]
+    }
+  ],
+  "finalTest": {
+    "title": "Final Test",
+    "questions": [
+      {
+        "question": "Placeholder question 1?",
+        "options": ["Option A", "Option B", "Option C", "Option D"],
+        "answer": 0
+      },
+      {
+        "question": "Placeholder question 2?",
+        "options": ["Option A", "Option B", "Option C", "Option D"],
+        "answer": 2
+      },
+      {
+        "question": "Placeholder question 3?",
+        "options": ["Option A", "Option B", "Option C", "Option D"],
+        "answer": 1
+      }
+    ]
+  }
+}
