@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Saves the certificate PDF to Downloads on Android 9 and older. Newer versions need no permission. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+    <!-- Loads the course content and images from the CONTENT_URL in .env. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="learn_computer_basic"
         android:name="${applicationName}"
@@ -30,10 +34,10 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- AdMob app ID. This is Google's public TEST app ID; replace it with your own before release. -->
+        <!-- AdMob app ID. Set in .env (ADMOB_APP_ID_ANDROID) and inserted by build.gradle.kts. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="${admobAppId}" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

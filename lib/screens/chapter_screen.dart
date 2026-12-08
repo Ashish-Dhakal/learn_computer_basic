@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../ads/ads_manager.dart';
 import '../models/content.dart';
 import '../theme.dart';
 import '../widgets/content_blocks.dart';
+import '../widgets/remote_image.dart';
 import 'quiz_screen.dart';
 
 /// One chapter: hero illustration, summary, sections, then the chapter quiz.
@@ -54,7 +54,7 @@ class ChapterScreen extends StatelessWidget {
                   Container(color: AppColors.primaryTint),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 70, 24, 40),
-                    child: SvgPicture.asset(chapter.image, fit: BoxFit.contain),
+                    child: RemoteImage(src: chapter.image, fit: BoxFit.contain),
                   ),
                   const DecoratedBox(
                     decoration: BoxDecoration(

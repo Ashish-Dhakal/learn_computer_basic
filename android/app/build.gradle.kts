@@ -4,6 +4,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Reads KEY=VALUE pairs from the project's .env file (one level above android/).
+val dotenv: Map<String, String> = rootProject.file("../.env").takeIf { it.exists() }
+    ?.readLines()
+    ?.filter { it.contains('=') && !it.trimStart().startsWith('#') }
+    ?.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
+    ?: emptyMap()
+
 android {
     namespace = "com.example.learn_computer_basic"
     compileSdk = flutter.compileSdkVersion
@@ -27,6 +34,11 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // AdMob app ID: the live ID from .env when ENVIRONMENT=live, otherwise Google's test ID.
+        manifestPlaceholders["admobAppId"] =
+            if (dotenv["ENVIRONMENT"]?.lowercase() == "live" && !dotenv["ADMOB_APP_ID_ANDROID"].isNullOrBlank())
+                dotenv["ADMOB_APP_ID_ANDROID"]!!
+            else "ca-app-pub-3940256099942544~3347511713"
     }
 
     buildTypes {

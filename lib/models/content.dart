@@ -83,7 +83,7 @@ class NoteBlock extends ContentBlock {
 }
 
 class ImageBlock extends ContentBlock {
-  final String src; // asset path now, URL later
+  final String src; // full https URL
   final String? caption;
   const ImageBlock({required this.src, this.caption});
 }
@@ -115,7 +115,7 @@ class Chapter {
   final String id;
   final String title;
   final String summary;
-  final String image; // asset path of the chapter illustration
+  final String image; // full https URL of the chapter illustration
   final List<Section> sections;
   final Quiz quiz;
 

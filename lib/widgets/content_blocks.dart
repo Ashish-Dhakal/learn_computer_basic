@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../models/content.dart';
 import '../theme.dart';
+import 'remote_image.dart';
 
 /// Renders a list of content blocks in order.
 class ContentBlocks extends StatelessWidget {
@@ -268,9 +268,7 @@ class _ImageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final picture = src.toLowerCase().endsWith('.svg')
-        ? SvgPicture.asset(src, fit: BoxFit.contain)
-        : Image.asset(src, fit: BoxFit.contain);
+    final picture = RemoteImage(src: src, fit: BoxFit.contain);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

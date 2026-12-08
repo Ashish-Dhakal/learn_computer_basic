@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'ads/ads_manager.dart';
 import 'screens/splash_screen.dart';
@@ -6,11 +7,13 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Reads CONTENT_URL and other settings from the .env file.
+  await dotenv.load(fileName: '.env', isOptional: true);
   await AdsManager.init();
 
-  // App open ad: shown on launch, and again whenever the app returns to the foreground. main lo
+  // App open ad: shown once, when the app first starts. Not shown again when the
+  // screen turns off and on or the app returns from the background.
   AdsManager.loadAppOpen(showWhenLoaded: true);
-  AppLifecycleListener(onResume: AdsManager.showAppOpenIfAvailable);
 
   runApp(const LearnComputerBasicApp());
 }

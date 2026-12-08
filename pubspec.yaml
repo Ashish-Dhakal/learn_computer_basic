@@ -7,12 +7,14 @@ environment:
   sdk: ^3.13.2
 
 dependencies:
+  file_saver: ^0.7.0
   flutter:
     sdk: flutter
+  flutter_dotenv: ^6.0.2
   flutter_svg: ^2.5.1
   google_mobile_ads: ^9.2.0
+  http: ^1.6.0
   pdf: ^3.8.4
-  printing: ^5.15.1
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
 
@@ -23,5 +25,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    # .env holds ENVIRONMENT, CONTENT_URL and the AdMob keys.
+    - .env
+    # Test-mode content, used when ENVIRONMENT=test.
     - assets/data/chapters.json
     - assets/images/chapters/

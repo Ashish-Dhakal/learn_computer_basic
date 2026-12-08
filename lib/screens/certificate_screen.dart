@@ -1,10 +1,13 @@
+import 'dart:io' show Platform;
+
+import 'package:file_saver/file_saver.dart';
 import 'package:flutter/material.dart';
-import 'package:printing/printing.dart';
 
 import '../data/progress_store.dart';
 import '../models/content.dart';
 import '../services/certificate_service.dart';
 import '../theme.dart';
+import '../widgets/certificate_card.dart';
 
 /// Certificate: locked until every chapter quiz and the final test are passed.
 /// It can be generated once. After that it can only be viewed and shared.
@@ -93,16 +96,44 @@ class _CertificateScreenState extends State<CertificateScreen> {
     setState(() => _cert = cert);
   }
 
-  Future<void> _share() async {
+  /// Saves the certificate PDF as a real file.
+  /// Android: into the Downloads folder. iOS: the Files save dialog.
+  Future<void> _download() async {
     final cert = _cert;
     if (cert == null || _busy) return;
     setState(() => _busy = true);
     try {
       final bytes = await CertificateService.buildPdf(cert);
-      await Printing.sharePdf(bytes: bytes, filename: 'certificate-${cert.id}.pdf');
+      final name = 'certificate-${cert.id}';
+      if (Platform.isAndroid) {
+        await FileSaver.instance.saveToDownloads(
+          name: name,
+          bytes: bytes,
+          fileExtension: 'pdf',
+          mimeType: MimeType.pdf,
+        );
+        _showMessage('Saved to Downloads as $name.pdf');
+      } else {
+        final saved = await FileSaver.instance.saveAs(
+          name: name,
+          bytes: bytes,
+          fileExtension: 'pdf',
+          mimeType: MimeType.pdf,
+          dialogTitle: 'Save certificate',
+        );
+        if (saved != null) _showMessage('Certificate saved.');
+      }
+    } catch (e, st) {
+      debugPrint('Certificate download failed: $e\n$st');
+      _showMessage('Could not download the certificate. Please try again.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _showMessage(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
@@ -156,6 +187,16 @@ class _CertificateScreenState extends State<CertificateScreen> {
         subtitle: 'Enter the name you want printed on your certificate.',
       ),
       const SizedBox(height: 24),
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _nameController,
+        builder: (_, value, _) => CertificateCard(
+          name: value.text,
+          date: DateTime.now(),
+          id: 'LCB-XXXXXXXX-XXXXXX',
+          preview: true,
+        ),
+      ),
+      const SizedBox(height: 24),
       const _SectionLabel('Name on certificate'),
       const SizedBox(height: 10),
       TextField(
@@ -192,12 +233,14 @@ class _CertificateScreenState extends State<CertificateScreen> {
 
   List<Widget> _issuedView(IssuedCertificate cert) {
     return [
-      _CertificatePreview(cert: cert),
+      const _SectionLabel('Your certificate'),
+      const SizedBox(height: 12),
+      CertificateCard(name: cert.name, date: cert.issuedAt, id: cert.id),
       const SizedBox(height: 16),
       FilledButton.icon(
-        onPressed: _busy ? null : _share,
-        icon: const Icon(Icons.ios_share_rounded),
-        label: Text(_busy ? 'Preparing...' : 'Save or share PDF'),
+        onPressed: _busy ? null : _download,
+        icon: const Icon(Icons.download_rounded),
+        label: Text(_busy ? 'Preparing...' : 'Download PDF'),
       ),
       const SizedBox(height: 12),
       const Text(
@@ -334,76 +377,6 @@ class _Requirement extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CertificatePreview extends StatelessWidget {
-  final IssuedCertificate cert;
-  const _CertificatePreview({required this.cert});
-
-  @override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1.414,
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.primary, width: 4),
-          boxShadow: AppColors.softShadow,
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: SizedBox(
-            width: 480,
-            height: 340,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text(
-                  'Learn Computer Basics',
-                  style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 16),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'CERTIFICATE OF COMPLETION',
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24),
-                ),
-                const SizedBox(height: 14),
-                const Text('This certifies that', style: TextStyle(color: AppColors.muted)),
-                const SizedBox(height: 6),
-                Text(
-                  cert.name,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 30),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'has completed every chapter and passed the final test.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14),
-                ),
-                const Spacer(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      CertificateService.formatDate(cert.issuedAt),
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                    ),
-                    Text(
-                      cert.id,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

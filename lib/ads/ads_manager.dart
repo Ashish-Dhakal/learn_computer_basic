@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../config/app_config.dart';
 import '../theme.dart';
 
 /// Central place for every ad in the app.
 ///
-/// All ad unit IDs below are Google's public TEST IDs. They are safe to use
-/// during development. Replace them with your AdMob unit IDs before release.
+/// Ad unit IDs come from .env in live mode. Test mode always uses Google's public TEST IDs.
 ///
 /// Pages only call the static methods here, for example:
 ///   AdsManager.showInterstitial(onClosed: ...)
@@ -16,12 +16,17 @@ import '../theme.dart';
 class AdsManager {
   AdsManager._();
 
-  // Test ad unit IDs (Google).
-  static const _appOpenId = 'ca-app-pub-3940256099942544/9257395921';
-  static const _bannerId = 'ca-app-pub-3940256099942544/6300978111';
-  static const _interstitialId = 'ca-app-pub-3940256099942544/1033173712';
-  static const _rewardedId = 'ca-app-pub-3940256099942544/5224354917';
-  static const _nativeId = 'ca-app-pub-3940256099942544/2247696110';
+  // Ad unit IDs: live IDs from .env when ENVIRONMENT=live, otherwise Google's test IDs.
+  static String get _appOpenId =>
+      AppConfig.adId('ADMOB_APP_OPEN_ID', 'ca-app-pub-3940256099942544/9257395921');
+  static String get _bannerId =>
+      AppConfig.adId('ADMOB_BANNER_ID', 'ca-app-pub-3940256099942544/6300978111');
+  static String get _interstitialId =>
+      AppConfig.adId('ADMOB_INTERSTITIAL_ID', 'ca-app-pub-3940256099942544/1033173712');
+  static String get _rewardedId =>
+      AppConfig.adId('ADMOB_REWARDED_ID', 'ca-app-pub-3940256099942544/5224354917');
+  static String get _nativeId =>
+      AppConfig.adId('ADMOB_NATIVE_ID', 'ca-app-pub-3940256099942544/2247696110');
 
   /// Show a native ad after every N sections inside a chapter.
   static const int nativeAdEvery = 4;

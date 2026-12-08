@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../data/content_repository.dart';
 import '../data/progress_store.dart';
 import '../models/content.dart';
 import '../theme.dart';
+import '../widgets/remote_image.dart';
 import 'about_us_screen.dart';
 import 'certificate_screen.dart';
 import 'chapter_screen.dart';
@@ -332,18 +332,24 @@ class _ContinueCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          SizedBox(
+          // White disc so the blue ring and numbers stand out on the blue card.
+          Container(
             width: 88,
             height: 88,
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
             child: Stack(
               alignment: Alignment.center,
               children: [
-                CircularProgressIndicator(
-                  value: percent,
-                  strokeWidth: 8,
-                  strokeCap: StrokeCap.round,
-                  color: Colors.white,
-                  backgroundColor: Colors.white24,
+                // Fill the whole disc. The default indicator is only 36px and sits inside the text.
+                SizedBox.square(
+                  dimension: 88,
+                  child: CircularProgressIndicator(
+                    value: percent,
+                    strokeWidth: 7,
+                    strokeCap: StrokeCap.round,
+                    color: AppColors.primary,
+                    backgroundColor: AppColors.primaryTint,
+                  ),
                 ),
                 Column(
                   mainAxisSize: MainAxisSize.min,
@@ -351,14 +357,14 @@ class _ContinueCard extends StatelessWidget {
                     Text(
                       '${(percent * 100).round()}%',
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.ink,
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     Text(
                       '$done/$total',
-                      style: const TextStyle(color: Colors.white70, fontSize: 11),
+                      style: const TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -418,7 +424,7 @@ class _ChapterTile extends StatelessWidget {
                           child: Container(
                             color: AppColors.primaryTint,
                             padding: const EdgeInsets.all(10),
-                            child: SvgPicture.asset(chapter.image, fit: BoxFit.contain),
+                            child: RemoteImage(src: chapter.image, fit: BoxFit.contain),
                           ),
                         ),
                       ),
