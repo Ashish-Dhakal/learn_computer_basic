@@ -9,7 +9,13 @@ import '../theme.dart';
 class QuizScreen extends StatefulWidget {
   final Quiz quiz;
   final bool isChapterQuiz;
-  const QuizScreen({super.key, required this.quiz, this.isChapterQuiz = false});
+  final bool isFinalTest;
+  const QuizScreen({
+    super.key,
+    required this.quiz,
+    this.isChapterQuiz = false,
+    this.isFinalTest = false,
+  });
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -22,11 +28,15 @@ class _QuizScreenState extends State<QuizScreen> {
   int? _selected;
   int _score = 0;
   bool _finished = false;
+  // Whether each answered question was right, in order. Used for the result review.
+  final List<bool> _correctByQuestion = [];
 
   QuizQuestion get _current => widget.quiz.questions[_index];
   int get _total => widget.quiz.questions.length;
   bool get _answered => _selected != null;
   bool get _passed => _total > 0 && _score * 3 >= _total * 2;
+  // Chapter and final quizzes return a result to the caller; the practice mode does not.
+  bool get _returnsResult => widget.isChapterQuiz || widget.isFinalTest;
 
   // Hint: a rewarded ad removes one wrong option for the current question.
   int? _hiddenOption;
@@ -35,7 +45,9 @@ class _QuizScreenState extends State<QuizScreen> {
     if (_answered) return;
     setState(() {
       _selected = i;
-      if (i == _current.answer) _score++;
+      final correct = i == _current.answer;
+      if (correct) _score++;
+      _correctByQuestion.add(correct);
     });
   }
 
@@ -59,6 +71,7 @@ class _QuizScreenState extends State<QuizScreen> {
       _score = 0;
       _finished = false;
       _hiddenOption = null;
+      _correctByQuestion.clear();
     });
   }
 
@@ -230,63 +243,77 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _buildResult() {
-    final percent = _total == 0 ? 0.0 : _score / _total;
+    final percent = _total == 0 ? 0 : (_score * 100 / _total).round();
+    final wrong = _total - _score;
+    final passMark = (_total * 2 / 3).ceil();
     final headline = _passed
         ? (widget.isChapterQuiz ? 'Chapter complete!' : 'Great job!')
         : 'Keep practising';
     final message = _passed
-        ? 'You got $_score of $_total right.'
-        : 'You got $_score of $_total right. Review the chapter and try again.';
+        ? 'You passed with $_score of $_total correct.'
+        : 'You need $passMark correct to pass. Review the chapter and try again.';
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 8),
       children: [
-        SizedBox(
-          width: 170,
-          height: 170,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: percent),
-                duration: const Duration(milliseconds: 800),
-                builder: (_, value, _) => CircularProgressIndicator(
-                  value: value,
-                  strokeWidth: 14,
-                  strokeCap: StrokeCap.round,
-                  color: _passed ? AppColors.success : AppColors.danger,
-                  backgroundColor: AppColors.border,
-                ),
+        _ResultHero(
+          passed: _passed,
+          headline: headline,
+          message: message,
+          percent: percent,
+          score: _score,
+          total: _total,
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: _StatTile(
+                label: 'Correct',
+                value: '$_score',
+                icon: Icons.check_rounded,
+                color: AppColors.success,
+                tint: AppColors.successTint,
               ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '$_score/$_total',
-                    style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900),
-                  ),
-                  Text(
-                    '${(percent * 100).round()}%',
-                    style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w700),
-                  ),
-                ],
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _StatTile(
+                label: 'Wrong',
+                value: '$wrong',
+                icon: Icons.close_rounded,
+                color: AppColors.danger,
+                tint: AppColors.dangerTint,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _StatTile(
+                label: 'Pass mark',
+                value: '$passMark/$_total',
+                icon: Icons.flag_outlined,
+                color: AppColors.primary,
+                tint: AppColors.primaryTint,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 28),
-        Text(
-          headline,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+        const SizedBox(height: 26),
+        const Text(
+          'Your answers',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         ),
-        const SizedBox(height: 8),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 16, color: AppColors.muted, height: 1.4),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (var i = 0; i < _correctByQuestion.length; i++)
+              _AnswerDot(number: i + 1, correct: _correctByQuestion[i]),
+          ],
         ),
-        const Spacer(),
-        if (widget.isChapterQuiz && _passed)
+        const SizedBox(height: 32),
+        if (_returnsResult && _passed)
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Continue'),
@@ -295,10 +322,172 @@ class _QuizScreenState extends State<QuizScreen> {
           FilledButton(onPressed: _restart, child: const Text('Try again')),
         const SizedBox(height: 12),
         OutlinedButton(
-          onPressed: () => Navigator.of(context).pop(widget.isChapterQuiz ? false : null),
+          onPressed: () => Navigator.of(context).pop(_returnsResult ? false : null),
           child: Text(widget.isChapterQuiz ? 'Back to chapter' : 'Back to home'),
         ),
       ],
+    );
+  }
+}
+
+class _ResultHero extends StatelessWidget {
+  final bool passed;
+  final String headline;
+  final String message;
+  final int percent;
+  final int score;
+  final int total;
+
+  const _ResultHero({
+    required this.passed,
+    required this.headline,
+    required this.message,
+    required this.percent,
+    required this.score,
+    required this.total,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: passed ? AppColors.heroGradient : AppColors.darkGradient,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: Icon(
+                  passed ? Icons.emoji_events_rounded : Icons.refresh_rounded,
+                  color: passed ? AppColors.primary : AppColors.dark,
+                  size: 28,
+                ),
+              ),
+              const Spacer(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '$percent%',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 40,
+                      fontWeight: FontWeight.w900,
+                      height: 1,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '$score of $total',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Text(
+            headline,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            message,
+            style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color color;
+  final Color tint;
+
+  const _StatTile({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+    required this.tint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+            child: Icon(icon, size: 18, color: color),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          ),
+          Text(
+            label,
+            style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnswerDot extends StatelessWidget {
+  final int number;
+  final bool correct;
+
+  const _AnswerDot({required this.number, required this.correct});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = correct ? AppColors.success : AppColors.danger;
+    final tint = correct ? AppColors.successTint : AppColors.dangerTint;
+    return Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: tint,
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: 1.5),
+      ),
+      child: Text(
+        '$number',
+        style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 15),
+      ),
     );
   }
 }

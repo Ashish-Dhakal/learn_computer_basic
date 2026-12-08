@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../ads/ads_manager.dart';
 import '../data/content_repository.dart';
+import '../data/progress_store.dart';
 import '../models/content.dart';
 import '../theme.dart';
-import 'settings_screen.dart';
+import 'about_us_screen.dart';
+import 'certificate_screen.dart';
 import 'chapter_screen.dart';
 import 'quiz_screen.dart';
 
@@ -23,6 +24,26 @@ class _HomeScreenState extends State<HomeScreen> {
   final _repo = ContentRepository();
   late final Future<CourseContent> _content = _repo.load();
   final Set<String> _done = {};
+  bool _finalPassed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProgress();
+  }
+
+  /// Progress is stored only on this device.
+  Future<void> _loadProgress() async {
+    final done = await ProgressStore.completedChapters();
+    final finalPassed = await ProgressStore.finalTestPassed();
+    if (!mounted) return;
+    setState(() {
+      _done
+        ..clear()
+        ..addAll(done);
+      _finalPassed = finalPassed;
+    });
+  }
 
   /// A chapter is open when it is the first one or the previous one is done.
   bool _isLocked(List<Chapter> chapters, int i) {
@@ -32,10 +53,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _openChapter(CourseContent course, int i) async {
     final chapter = course.chapters[i];
-    // Interstitial before a chapter opens. Each chapter shows it at most once every 5 minutes.
-    final adClosed = Completer<void>();
-    AdsManager.showChapterInterstitial(chapter.id, onClosed: () => adClosed.complete());
-    await adClosed.future;
     if (!mounted) return;
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -43,11 +60,12 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     if (completed == true) {
-      setState(() => _done.add(chapter.id));
+      await ProgressStore.markChapterCompleted(chapter.id);
+      if (mounted) setState(() => _done.add(chapter.id));
     }
   }
 
-  void _openFinalTest(CourseContent course) {
+  Future<void> _openFinalTest(CourseContent course) async {
     final allDone = course.chapters.every((c) => _done.contains(c.id));
     if (!allDone) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -55,8 +73,25 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       return;
     }
+    final passed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => QuizScreen(quiz: course.finalTest, isFinalTest: true),
+      ),
+    );
+    if (passed == true) {
+      await ProgressStore.markFinalTestPassed();
+      if (mounted) setState(() => _finalPassed = true);
+    }
+  }
+
+  void _openCertificate(CourseContent course) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => QuizScreen(quiz: course.finalTest)),
+      MaterialPageRoute(
+        builder: (_) => CertificateScreen(
+          chapters: course.chapters,
+          finalTestTitle: course.finalTest.title,
+        ),
+      ),
     );
   }
 
@@ -92,8 +127,8 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               children: [
                 _Header(
-                  onSettings: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+                  onAboutUs: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const AboutUsScreen()),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -154,6 +189,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   locked: !allDone,
                   onTap: () => _openFinalTest(course),
                 ),
+                const SizedBox(height: 16),
+                _CertificateCard(
+                  unlocked: allDone && _finalPassed,
+                  onTap: () => _openCertificate(course),
+                ),
               ],
             );
           },
@@ -164,8 +204,8 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _Header extends StatelessWidget {
-  final VoidCallback onSettings;
-  const _Header({required this.onSettings});
+  final VoidCallback onAboutUs;
+  const _Header({required this.onAboutUs});
 
   @override
   Widget build(BuildContext context) {
@@ -189,9 +229,9 @@ class _Header extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: 'Settings',
-          onPressed: onSettings,
-          icon: const Icon(Icons.settings_outlined, color: AppColors.ink),
+          tooltip: 'About us',
+          onPressed: onAboutUs,
+          icon: const Icon(Icons.info_outline_rounded, color: AppColors.ink),
         ),
       ],
     );
@@ -457,6 +497,71 @@ class _StatusBadge extends StatelessWidget {
         boxShadow: AppColors.softShadow,
       ),
       child: Icon(icon, size: 18, color: color),
+    );
+  }
+}
+
+class _CertificateCard extends StatelessWidget {
+  final bool unlocked;
+  final VoidCallback onTap;
+  const _CertificateCard({required this.unlocked, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: unlocked ? AppColors.primaryTint : const Color(0xFFE5E7EB),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: unlocked ? AppColors.primary : Colors.transparent),
+          ),
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(
+                  unlocked ? Icons.workspace_premium_outlined : Icons.lock_outline,
+                  color: unlocked ? AppColors.primary : AppColors.locked,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Certificate',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      unlocked
+                          ? 'Create your certificate. It can be made once.'
+                          : 'Pass every chapter quiz and the final test to unlock',
+                      style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                color: unlocked ? AppColors.primary : AppColors.locked,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

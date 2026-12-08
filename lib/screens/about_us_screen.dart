@@ -1,24 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/legal_info.dart';
 import '../theme.dart';
 
-/// Settings: legal text and contact details.
-class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+/// About us: legal links and contact details.
+class AboutUsScreen extends StatelessWidget {
+  const AboutUsScreen({super.key});
+
+  Future<void> _openLink(BuildContext context, String url) async {
+    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the link.')),
+      );
+    }
+  }
 
   void _copy(BuildContext context, String value, String label) {
     Clipboard.setData(ClipboardData(text: value));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$label copied')),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$label copied')));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: const Text('About us')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
@@ -28,9 +36,13 @@ class SettingsScreen extends StatelessWidget {
               _Tile(
                 icon: Icons.description_outlined,
                 title: 'Terms & Conditions',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const TermsScreen()),
-                ),
+                onTap: () => _openLink(context, LegalInfo.termsUrl),
+              ),
+              const Divider(height: 1, color: AppColors.border),
+              _Tile(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Privacy Policy',
+                onTap: () => _openLink(context, LegalInfo.privacyUrl),
               ),
             ],
           ),
@@ -42,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.language_rounded,
                 title: 'Website',
                 subtitle: LegalInfo.website,
-                onTap: () => _copy(context, LegalInfo.websiteUrl, 'Website link'),
+                onTap: () => _openLink(context, LegalInfo.websiteUrl),
               ),
               if (LegalInfo.supportEmail.isNotEmpty) ...[
                 const Divider(height: 1, color: AppColors.border),
@@ -55,47 +67,13 @@ class SettingsScreen extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 24),
-          const Center(
+          const SizedBox(height: 28),
+          Center(
             child: Text(
-              '${LegalInfo.appName}\nLast updated ${LegalInfo.lastUpdated}',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4),
+              LegalInfo.appName,
+              style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class TermsScreen extends StatelessWidget {
-  const TermsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Terms & Conditions')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
-          Text(
-            'Last updated ${LegalInfo.lastUpdated}',
-            style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 16),
-          for (final (title, body) in LegalInfo.termsSections) ...[
-            Text(
-              title,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              body,
-              style: const TextStyle(fontSize: 15, height: 1.5, color: AppColors.ink),
-            ),
-            const SizedBox(height: 20),
-          ],
         ],
       ),
     );
@@ -164,7 +142,7 @@ class _Tile extends StatelessWidget {
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
       subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: Icon(
-        subtitle == null ? Icons.chevron_right_rounded : Icons.copy_rounded,
+        subtitle == null ? Icons.open_in_new_rounded : Icons.chevron_right_rounded,
         color: AppColors.muted,
         size: 20,
       ),
