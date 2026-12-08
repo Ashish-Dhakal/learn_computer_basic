@@ -8,7 +8,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AdsManager.init();
 
-  // App open ad: shown on launch, and again whenever the app returns to the foreground.
+  // App open ad: shown on launch, and again whenever the app returns to the foreground. main lo
   AdsManager.loadAppOpen(showWhenLoaded: true);
   AppLifecycleListener(onResume: AdsManager.showAppOpenIfAvailable);
 

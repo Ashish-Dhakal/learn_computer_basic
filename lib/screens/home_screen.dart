@@ -7,6 +7,7 @@ import '../ads/ads_manager.dart';
 import '../data/content_repository.dart';
 import '../models/content.dart';
 import '../theme.dart';
+import 'settings_screen.dart';
 import 'chapter_screen.dart';
 import 'quiz_screen.dart';
 
@@ -90,7 +91,11 @@ class _HomeScreenState extends State<HomeScreen> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               children: [
-                const _Header(),
+                _Header(
+                  onSettings: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+                  ),
+                ),
                 const SizedBox(height: 20),
                 _ContinueCard(
                   chapter: nextIndex == null ? null : chapters[nextIndex],
@@ -159,21 +164,34 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header();
+  final VoidCallback onSettings;
+  const _Header({required this.onSettings});
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Welcome back',
-          style: TextStyle(color: AppColors.muted, fontSize: 15, fontWeight: FontWeight.w600),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Welcome back',
+                style: TextStyle(color: AppColors.muted, fontSize: 15, fontWeight: FontWeight.w600),
+              ),
+              SizedBox(height: 2),
+              Text(
+                'Learn Computer Basics',
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.15),
+              ),
+            ],
+          ),
         ),
-        SizedBox(height: 2),
-        Text(
-          'Learn Computer Basics',
-          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.15),
+        IconButton(
+          tooltip: 'Settings',
+          onPressed: onSettings,
+          icon: const Icon(Icons.settings_outlined, color: AppColors.ink),
         ),
       ],
     );

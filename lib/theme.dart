@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 /// Single source of colours and shared styling for the whole app.
 class AppColors {
-  static const primary = Color(0xFF0F766E);
-  static const primaryLight = Color(0xFF14B8A6);
-  static const primaryTint = Color(0xFFE6F4F2);
+  // Brand colours from padandas.com (primary #025FDB, dark #004BB0, light #0073FF, secondary #1F2937).
+  static const primary = Color(0xFF025FDB);
+  static const primaryDark = Color(0xFF004BB0);
+  static const primaryLight = Color(0xFF0073FF);
+  static const primaryTint = Color(0xFFE6F0FD);
   static const background = Color(0xFFF5F7FA);
-  static const ink = Color(0xFF111827);
+  static const ink = Color(0xFF1F2937);
   static const muted = Color(0xFF6B7280);
   static const border = Color(0xFFE5E7EB);
   static const locked = Color(0xFF9CA3AF);
