@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../services/reminder_service.dart';
 import '../theme.dart';
 import 'home_screen.dart';
-import 'reminder_setup_screen.dart';
 
-/// Animated splash. After it finishes it opens the reminder setup (first launch)
-/// or goes straight to home when a reminder time is already saved.
+/// Animated splash. After it finishes it opens home.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -39,13 +36,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Future<void> _goNext() async {
     await Future<void>.delayed(const Duration(milliseconds: 2800));
     if (!mounted) return;
-    final saved = await ReminderService.savedTime();
-    if (!mounted) return;
-    final next = saved == null ? const ReminderSetupScreen() : const HomeScreen();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 500),
-        pageBuilder: (_, _, _) => next,
+        pageBuilder: (_, _, _) => const HomeScreen(),
         transitionsBuilder: (_, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
       ),

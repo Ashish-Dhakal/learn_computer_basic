@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'ads/ads_manager.dart';
 import 'screens/splash_screen.dart';
-import 'services/reminder_service.dart';
 import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AdsManager.init();
-  await ReminderService.init();
 
   // App open ad: shown on launch, and again whenever the app returns to the foreground.
   AdsManager.loadAppOpen(showWhenLoaded: true);

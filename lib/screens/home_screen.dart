@@ -6,7 +6,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../ads/ads_manager.dart';
 import '../data/content_repository.dart';
 import '../models/content.dart';
-import '../services/reminder_service.dart';
 import '../theme.dart';
 import 'chapter_screen.dart';
 import 'quiz_screen.dart';
@@ -23,26 +22,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final _repo = ContentRepository();
   late final Future<CourseContent> _content = _repo.load();
   final Set<String> _done = {};
-  TimeOfDay? _reminder;
-
-  @override
-  void initState() {
-    super.initState();
-    ReminderService.savedTime().then((t) {
-      if (mounted) setState(() => _reminder = t);
-    });
-  }
-
-  Future<void> _editReminder() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _reminder ?? const TimeOfDay(hour: 19, minute: 0),
-    );
-    if (picked == null) return;
-    await ReminderService.requestPermission();
-    await ReminderService.setDailyReminder(picked);
-    if (mounted) setState(() => _reminder = picked);
-  }
 
   /// A chapter is open when it is the first one or the previous one is done.
   bool _isLocked(List<Chapter> chapters, int i) {
@@ -111,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               children: [
-                _Header(reminderText: _reminder?.format(context), onEdit: _editReminder),
+                const _Header(),
                 const SizedBox(height: 20),
                 _ContinueCard(
                   chapter: nextIndex == null ? null : chapters[nextIndex],
@@ -180,54 +159,21 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _Header extends StatelessWidget {
-  final String? reminderText; // already formatted, e.g. "7:00 PM"
-  final VoidCallback onEdit;
-  const _Header({required this.reminderText, required this.onEdit});
+  const _Header();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Welcome back',
           style: TextStyle(color: AppColors.muted, fontSize: 15, fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: 2),
-        const Text(
+        SizedBox(height: 2),
+        Text(
           'Learn Computer Basics',
           style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.15),
-        ),
-        const SizedBox(height: 10),
-        InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onEdit,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
-            decoration: BoxDecoration(
-              color: AppColors.primaryTint,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.notifications_none_rounded, size: 18, color: AppColors.primary),
-                const SizedBox(width: 6),
-                Text(
-                  reminderText == null
-                      ? 'Set a daily reminder'
-                      : 'Daily reminder $reminderText',
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                const Icon(Icons.edit_outlined, size: 15, color: AppColors.primary),
-              ],
-            ),
-          ),
         ),
       ],
     );

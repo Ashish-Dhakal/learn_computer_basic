@@ -6,15 +6,12 @@ plugins {
 
 android {
     namespace = "com.example.learn_computer_basic"
-    // 37 is required by the newer notification and AndroidX libraries.
-    compileSdk = 37
+    compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        // Required by flutter_local_notifications.
-        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -45,10 +42,6 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
-}
-
-dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {
